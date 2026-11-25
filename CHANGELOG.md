@@ -5,6 +5,16 @@ loosely follows [Keep a Changelog](https://keepachangelog.com/) and the
 versioning intent is [semver](https://semver.org/) — while the package is
 pre-1.0, minor versions carry the features.
 
+## Unreleased
+
+### Added: `topBar` on `AppSplash` and `LobbyWizard`
+
+Apps pass their fully wired `ShellTopBar` (plan, storage, notifications)
+instead of the plain one `AppSplash` draws. On `LobbyWizard` it takes the
+Scaffold's app bar and the wizard's own bar (title, back, actions) moves
+just below it, as the screen bar `docs/SHELL_TOP_BAR.md` describes. Both
+default to the old behaviour.
+
 ## 0.11.0 — 2026-11-25
 
 ### Added: `tool/sync_mirror.sh`

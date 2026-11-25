@@ -10,6 +10,20 @@ void main() {
 
   Widget host(Widget child) => MaterialApp(home: child);
 
+  testWidgets('an app-supplied top bar replaces the plain one', (tester) async {
+    await tester.pumpWidget(host(AppSplash(
+      appName: 'Probe Game',
+      description: 'A probe of the shared splash',
+      topBar: const PreferredSize(
+        preferredSize: Size.fromHeight(40),
+        child: SizedBox(height: 40, child: Text('app top bar')),
+      ),
+    )));
+    await tester.pump();
+    expect(find.text('app top bar'), findsOneWidget);
+    expect(find.byType(ShellTopBar), findsNothing);
+  });
+
   testWidgets('splash renders name, welcome and both buttons per config',
       (tester) async {
     var started = false;

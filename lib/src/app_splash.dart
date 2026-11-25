@@ -92,6 +92,7 @@ class AppSplash extends StatefulWidget {
     this.onDirect,
     this.startLabel,
     this.settingsBuilder,
+    this.topBar,
     this.debugSceneIndex,
     this.animateEntrance = true,
   });
@@ -137,6 +138,10 @@ class AppSplash extends StatefulWidget {
   final String? startLabel;
   final SplashActions actions;
   final Widget Function()? settingsBuilder;
+
+  /// The app's fully wired [ShellTopBar] (plan, storage, notifications…).
+  /// Null shows a plain one that only opens [settingsBuilder].
+  final PreferredSizeWidget? topBar;
 
   /// The PLAY button's caption override (the [SplashActions.direct] and
   /// [directAndNewGame] variants). Null localizes it from [appLocale].
@@ -394,7 +399,8 @@ class _AppSplashState extends State<AppSplash>
             ),
           SafeArea(
             child: Column(children: [
-              ShellTopBar(settingsBuilder: widget.settingsBuilder),
+              widget.topBar ??
+                  ShellTopBar(settingsBuilder: widget.settingsBuilder),
               Expanded(
                 child: Center(
                   child: ConstrainedBox(

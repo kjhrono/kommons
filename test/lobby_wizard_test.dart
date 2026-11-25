@@ -26,6 +26,30 @@ void main() {
       return current;
     }
 
+    testWidgets('a shell top bar takes the app bar; the wizard bar sits below',
+        (tester) async {
+      await tester.pumpWidget(MaterialApp(
+        home: LobbyWizard(
+          title: 'NEW REALM',
+          topBar: PreferredSize(
+            preferredSize: const Size.fromHeight(40),
+            child: const SizedBox(height: 40, child: Text('shell bar')),
+          ),
+          steps: steps,
+          current: 0,
+          onGoto: (_) {},
+          body: const [Text('body')],
+        ),
+      ));
+      expect(find.text('shell bar'), findsOneWidget);
+      expect(find.text('NEW REALM'), findsOneWidget,
+          reason: 'the wizard keeps its own screen bar under the shell bar');
+      final shellTop = tester.getTopLeft(find.text('shell bar')).dy;
+      final titleTop = tester.getTopLeft(find.text('NEW REALM')).dy;
+      expect(titleTop, greaterThan(shellTop));
+      expect(find.text('body'), findsOneWidget);
+    });
+
     testWidgets('renders the step header, body and nav', (tester) async {
       await pumpAt(tester, 1);
       expect(find.text('Step 2 of 3 — Options'), findsOneWidget);

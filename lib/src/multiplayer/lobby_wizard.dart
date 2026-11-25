@@ -54,6 +54,7 @@ class LobbyWizard extends StatefulWidget {
     required this.body,
     this.title,
     this.appBarActions,
+    this.topBar,
     this.canContinue,
     this.banner,
     this.onDone,
@@ -83,6 +84,11 @@ class LobbyWizard extends StatefulWidget {
   /// [HighContrastToggleButton] among these actions keeps just that one, so
   /// the control never appears twice.
   final List<Widget>? appBarActions;
+
+  /// The app's [ShellTopBar]. When set it takes the Scaffold's app bar and
+  /// the wizard's own bar (title, back, [appBarActions]) moves just below
+  /// it, as the screen bar every app keeps under the shell bar.
+  final PreferredSizeWidget? topBar;
 
   /// Per-step gate on the Continue button: given the current step index,
   /// return false to disable it (e.g. the avatar needs a name before the
@@ -219,68 +225,76 @@ class _LobbyWizardState extends State<LobbyWizard> {
 
   @override
   Widget build(BuildContext context) {
+    final screenBar = AppBar(
+      // Under a shell bar this is a plain widget in the body: no status-bar
+      // inset of its own.
+      primary: widget.topBar == null,
+      title: Text(widget.title ?? appLocale.strings.newGame),
+      centerTitle: true,
+      actions: [
+        // Readable setup is not an opt-in: the toggle rides the wizard's own
+        // bar so a player can flip contrast without leaving the flow. The
+        // rail repaints by itself (it listens to [appContrast]); the shell
+        // root repaints the rest of the app.
+        if (!_hostSuppliesContrastToggle) const HighContrastToggleButton(),
+        ...?widget.appBarActions,
+      ],
+    );
     return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.title ?? appLocale.strings.newGame),
-        centerTitle: true,
-        actions: [
-          // Readable setup is not an opt-in: the toggle rides the wizard's own
-          // bar so a player can flip contrast without leaving the flow. The
-          // rail repaints by itself (it listens to [appContrast]); the shell
-          // root repaints the rest of the app.
-          if (!_hostSuppliesContrastToggle) const HighContrastToggleButton(),
-          ...?widget.appBarActions,
-        ],
-      ),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 760),
-          child: Column(children: [
-            if (widget.banner != null) widget.banner!,
-            _rail(context),
-            Expanded(
-              child: _StepBody(
-                step: widget.current,
-                onLaidOut: _afterStepLaidOut,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // A heading, announced again whenever the step changes:
-                    // the visual rail moves, but only a live region tells a
-                    // screen-reader user that the whole body was replaced.
-                    Semantics(
-                      header: true,
-                      liveRegion: true,
-                      child: Text(
-                          appLocale.strings.stepHeader(
-                              widget.current + 1,
-                              widget.steps.length,
-                              widget.steps[widget.current].title),
-                          style: const TextStyle(
-                              fontSize: 28, fontWeight: FontWeight.bold)),
-                    ),
-                    if (widget.steps[widget.current].subtitle != null) ...[
-                      const SizedBox(height: 4),
-                      Text(widget.steps[widget.current].subtitle!,
-                          // The theme's secondary ink: a fixed grey washes out
-                          // on a light surface (and is the sort of hardcoded
-                          // colour the light-mode pass keeps digging out).
-                          style: TextStyle(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .onSurfaceVariant)),
+      appBar: widget.topBar ?? screenBar,
+      body: Column(children: [
+        if (widget.topBar != null) screenBar,
+        Expanded(
+            child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 760),
+            child: Column(children: [
+              if (widget.banner != null) widget.banner!,
+              _rail(context),
+              Expanded(
+                child: _StepBody(
+                  step: widget.current,
+                  onLaidOut: _afterStepLaidOut,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // A heading, announced again whenever the step changes:
+                      // the visual rail moves, but only a live region tells a
+                      // screen-reader user that the whole body was replaced.
+                      Semantics(
+                        header: true,
+                        liveRegion: true,
+                        child: Text(
+                            appLocale.strings.stepHeader(
+                                widget.current + 1,
+                                widget.steps.length,
+                                widget.steps[widget.current].title),
+                            style: const TextStyle(
+                                fontSize: 28, fontWeight: FontWeight.bold)),
+                      ),
+                      if (widget.steps[widget.current].subtitle != null) ...[
+                        const SizedBox(height: 4),
+                        Text(widget.steps[widget.current].subtitle!,
+                            // The theme's secondary ink: a fixed grey washes out
+                            // on a light surface (and is the sort of hardcoded
+                            // colour the light-mode pass keeps digging out).
+                            style: TextStyle(
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant)),
+                      ],
+                      const SizedBox(height: 20),
+                      ...widget.body,
+                      const SizedBox(height: 24),
+                      _nav(),
                     ],
-                    const SizedBox(height: 20),
-                    ...widget.body,
-                    const SizedBox(height: 24),
-                    _nav(),
-                  ],
+                  ),
                 ),
               ),
-            ),
-          ]),
-        ),
-      ),
+            ]),
+          ),
+        )),
+      ]),
     );
   }
 
