@@ -83,14 +83,29 @@ void main() {
 
     final google = tester
         .widget<OutlinedButton>(find.byKey(const ValueKey('oauth-google')));
-    final github = tester
-        .widget<OutlinedButton>(find.byKey(const ValueKey('oauth-github')));
     expect(google.onPressed, isNotNull);
-    expect(github.onPressed, isNull);
+    expect(find.byKey(const ValueKey('oauth-github')), findsNothing,
+        reason: 'only the providers the app wires are drawn');
 
     await tester.tap(find.byKey(const ValueKey('oauth-google')));
     await tester.pump();
     expect(googleRuns, 1);
+  });
+
+  testWidgets('with no provider wired, both show disabled', (tester) async {
+    tester.view.physicalSize = const Size(800, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(
+      theme: ThemeData.dark(),
+      home: const SettingsScreen(),
+    ));
+    await tester.pump();
+    for (final id in ['google', 'github']) {
+      final button =
+          tester.widget<OutlinedButton>(find.byKey(ValueKey('oauth-$id')));
+      expect(button.onPressed, isNull, reason: id);
+    }
   });
 
   testWidgets(

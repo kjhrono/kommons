@@ -309,6 +309,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   bool _providerEnabled(String id) => widget.oauthProviders.containsKey(id);
 
+  /// Provider buttons follow what the app wires: an app offering Google
+  /// alone shows no dead GitHub button. With nothing wired, both show
+  /// disabled, as before, so the card still tells the player they exist.
+  bool _showProvider(String id) =>
+      _providerEnabled(id) ||
+      !widget.oauthProviders.keys.any((k) => k == 'google' || k == 'github');
+
   /// Runs a provider flow the hosting app registered. Errors surface as a
   /// snackbar; success simply re-renders (the account notifier already
   /// carries the signed-in state).
@@ -616,21 +623,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   ),
                                   const SizedBox(width: 8),
                                 ],
-                                OutlinedButton(
-                                  key: const ValueKey('oauth-google'),
-                                  onPressed: _providerEnabled('google')
-                                      ? () => _runProvider('google')
-                                      : null,
-                                  child: const Text('Google'),
-                                ),
-                                const SizedBox(width: 8),
-                                OutlinedButton(
-                                  key: const ValueKey('oauth-github'),
-                                  onPressed: _providerEnabled('github')
-                                      ? () => _runProvider('github')
-                                      : null,
-                                  child: const Text('GitHub'),
-                                ),
+                                if (_showProvider('google')) ...[
+                                  OutlinedButton(
+                                    key: const ValueKey('oauth-google'),
+                                    onPressed: _providerEnabled('google')
+                                        ? () => _runProvider('google')
+                                        : null,
+                                    child: const Text('Google'),
+                                  ),
+                                  const SizedBox(width: 8),
+                                ],
+                                if (_showProvider('github'))
+                                  OutlinedButton(
+                                    key: const ValueKey('oauth-github'),
+                                    onPressed: _providerEnabled('github')
+                                        ? () => _runProvider('github')
+                                        : null,
+                                    child: const Text('GitHub'),
+                                  ),
                               ]),
                               if (!_serverConfigured &&
                                   widget.serverSetup != null) ...[

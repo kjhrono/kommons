@@ -15,6 +15,11 @@ Scaffold's app bar and the wizard's own bar (title, back, actions) moves
 just below it, as the screen bar `docs/SHELL_TOP_BAR.md` describes. Both
 default to the old behaviour.
 
+### Changed: settings draw only the sign-in providers an app wires
+
+An app passing Google alone in `oauthProviders` no longer shows a dead,
+greyed GitHub button. With no provider wired, both still show disabled.
+
 ## 0.11.0 — 2026-11-25
 
 ### Added: `tool/sync_mirror.sh`
