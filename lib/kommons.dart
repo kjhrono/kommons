@@ -16,6 +16,7 @@ export 'src/shell_entitlements.dart';
 export 'src/premium_offline_card.dart';
 export 'src/shell_avatar.dart';
 export 'src/shell_accent.dart';
+export 'src/language_flags.dart';
 export 'src/shell_backup.dart';
 export 'src/delete_account_tile.dart';
 export 'src/player_avatar_picker.dart';

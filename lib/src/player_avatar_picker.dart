@@ -118,6 +118,24 @@ class PlayerAvatarStrings {
         providerPhoto = 'Google photo',
         _useName = 'Use';
 
+  const PlayerAvatarStrings.german()
+      : header = "Avatar",
+        initials = "Initialen",
+        providerPhoto = "Google-Foto",
+        _useName = "Verwende";
+
+  const PlayerAvatarStrings.french()
+      : header = "Avatar",
+        initials = "Initiales",
+        providerPhoto = "Photo Google",
+        _useName = "Utiliser";
+
+  const PlayerAvatarStrings.spanish()
+      : header = "Avatar",
+        initials = "Iniciales",
+        providerPhoto = "Foto de Google",
+        _useName = "Usar";
+
   const PlayerAvatarStrings.italian()
       : header = 'Avatar',
         initials = 'Iniziali',
@@ -134,6 +152,14 @@ class PlayerAvatarStrings {
 
 const _english = PlayerAvatarStrings.english();
 const _italian = PlayerAvatarStrings.italian();
+const _german = PlayerAvatarStrings.german();
+const _french = PlayerAvatarStrings.french();
+const _spanish = PlayerAvatarStrings.spanish();
 
-PlayerAvatarStrings get playerAvatarStrings =>
-    appLocale.value == ShellLanguage.italiano ? _italian : _english;
+PlayerAvatarStrings get playerAvatarStrings => switch (appLocale.value) {
+      ShellLanguage.italiano => _italian,
+      ShellLanguage.deutsch => _german,
+      ShellLanguage.francais => _french,
+      ShellLanguage.espanol => _spanish,
+      ShellLanguage.english || null => _english,
+    };

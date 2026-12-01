@@ -4,14 +4,15 @@
 
 | Section | What's in it | Shown when |
 | --- | --- | --- |
-| Profile | player name, avatar | always |
+| Language | flags: English, Italian, German, French, Spanish; one tap switches | always |
+| Profile | user name, avatar | always |
 | Account | the shared account card, or the app's own card (`leadingSections`, e.g. `IdentityAccountCard`), and Delete account (this app, or the whole account on mediasart.com) | always; Delete account only while signed in |
 | Appearance | day/night, colour theme, high contrast (or the app's `appearanceSection`) | always |
-| Language | language picker | always |
 | Data | backup card (`backup`), the app's data cards (`dataSections`) | the app passes one of them |
 | Premium | `premiumSection` (usually `PremiumOfflineCard`) | the app passes it |
 | About | version; tap for the About dialog | always |
 | (app) | `extraSections`, the app's own cards | the app passes them |
+| Upgrade to Premium | a button at the very bottom; the app decides what it opens | the app passes `onUpgradeToPremium`; hidden once `plan` reads premium |
 
 To hide a section, pass it in `hiddenSections: {ShellSettingsSection.language}`.
 
@@ -22,6 +23,23 @@ SettingsScreen(
   backup: MyBackup(),
   premiumSection: PremiumOfflineCard(entitlements: premium),
   onRemoveAppData: () => myRepository.deleteEverythingForThisUser(),
+)
+```
+
+## Languages
+
+The shell speaks English, Italian, German, French and Spanish: every shared
+screen and card, not only settings. The Language section is first, as a row
+of painted flags (they render the same everywhere, unlike emoji flags). One
+tap switches the whole app and syncs the choice across apps. An app's own
+text is its own to translate.
+
+## Upgrade to Premium
+
+```dart
+SettingsScreen(
+  onUpgradeToPremium: (context) => openMyStorePage(context),
+  plan: premium, // the app's ShellEntitlements: hides the button once premium
 )
 ```
 

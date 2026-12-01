@@ -20,26 +20,34 @@ import 'shell_strings.dart' show ShellLanguage;
 /// One accent preset. [id] is synced data: never rename one.
 @immutable
 class ShellAccent {
-  const ShellAccent(this.id, this.color, this.englishName, this.italianName);
+  const ShellAccent(this.id, this.color, this.names);
 
   final String id;
   final Color color;
-  final String englishName;
-  final String italianName;
 
-  String get name =>
-      appLocale.value == ShellLanguage.italiano ? italianName : englishName;
+  /// The name in each [ShellLanguage], in the enum's order.
+  final List<String> names;
+
+  String get name => names[(appLocale.value ?? ShellLanguage.english).index];
 
   /// The presets, in picker order. Append only.
   static const all = <ShellAccent>[
-    ShellAccent('ocean', Color(0xff1e6fd9), 'Ocean', 'Oceano'),
-    ShellAccent('teal', Color(0xff00796b), 'Teal', 'Verde acqua'),
-    ShellAccent('forest', Color(0xff2e7d32), 'Forest', 'Foresta'),
-    ShellAccent('gold', Color(0xffb8860b), 'Gold', 'Oro'),
-    ShellAccent('sunset', Color(0xffe65100), 'Sunset', 'Tramonto'),
-    ShellAccent('berry', Color(0xffad1457), 'Berry', 'Frutti di bosco'),
-    ShellAccent('violet', Color(0xff6a1b9a), 'Violet', 'Viola'),
-    ShellAccent('slate', Color(0xff455a64), 'Slate', 'Ardesia'),
+    ShellAccent('ocean', Color(0xff1e6fd9),
+        ['Ocean', 'Oceano', 'Ozean', 'Océan', 'Océano']),
+    ShellAccent('teal', Color(0xff00796b),
+        ['Teal', 'Verde acqua', 'Petrol', 'Sarcelle', 'Verde azulado']),
+    ShellAccent('forest', Color(0xff2e7d32),
+        ['Forest', 'Foresta', 'Wald', 'Forêt', 'Bosque']),
+    ShellAccent(
+        'gold', Color(0xffb8860b), ['Gold', 'Oro', 'Gold', 'Or', 'Oro']),
+    ShellAccent('sunset', Color(0xffe65100),
+        ['Sunset', 'Tramonto', 'Abendrot', 'Coucher de soleil', 'Atardecer']),
+    ShellAccent('berry', Color(0xffad1457),
+        ['Berry', 'Frutti di bosco', 'Beere', 'Baie', 'Baya']),
+    ShellAccent('violet', Color(0xff6a1b9a),
+        ['Violet', 'Viola', 'Violett', 'Violet', 'Violeta']),
+    ShellAccent('slate', Color(0xff455a64),
+        ['Slate', 'Ardesia', 'Schiefer', 'Ardoise', 'Pizarra']),
   ];
 
   static ShellAccent? byId(String? id) {
@@ -118,9 +126,25 @@ class AccentPicker extends StatelessWidget {
       listenable: Listenable.merge([appAccent, appLocale]),
       builder: (context, _) {
         final scheme = Theme.of(context).colorScheme;
-        final s = appLocale.value == ShellLanguage.italiano
-            ? (title: 'Colore', appDefault: 'Colore dell’app')
-            : (title: 'Colour', appDefault: 'App colour');
+        final s = switch (appLocale.value) {
+          ShellLanguage.italiano => (
+              title: 'Colore',
+              appDefault: 'Colore dell’app'
+            ),
+          ShellLanguage.deutsch => (title: 'Farbe', appDefault: 'App-Farbe'),
+          ShellLanguage.francais => (
+              title: 'Couleur',
+              appDefault: 'Couleur de l’app'
+            ),
+          ShellLanguage.espanol => (
+              title: 'Color',
+              appDefault: 'Color de la app'
+            ),
+          ShellLanguage.english || null => (
+              title: 'Colour',
+              appDefault: 'App colour'
+            ),
+        };
         Widget swatch(String key, Color color, String label, bool selected,
                 VoidCallback onTap) =>
             Semantics(

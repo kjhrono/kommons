@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
@@ -7,9 +8,11 @@ import 'app_settings.dart';
 import 'shell_inks.dart';
 import 'auth_service.dart';
 import 'delete_account_tile.dart';
+import 'language_flags.dart';
 import 'shell_accent.dart';
 import 'shell_backup.dart';
-import 'shell_top_bar.dart' show showShellAboutDialog, shellTopBarStrings;
+import 'shell_top_bar.dart'
+    show ShellPlan, showShellAboutDialog, shellTopBarStrings;
 import 'player_avatar_picker.dart';
 import 'shell_preferences.dart';
 import 'recovery_link.dart';
@@ -63,7 +66,11 @@ class ServerConnectionSetup {
 /// The sections of [SettingsScreen], in the order every app shows them.
 /// Pass the ones an app does not need in [SettingsScreen.hiddenSections].
 enum ShellSettingsSection {
-  /// Player name and avatar.
+  /// Flags, one tap per language. First, so a player who cannot read the
+  /// current language finds it at once.
+  language,
+
+  /// User name and avatar.
   profile,
 
   /// Sign-in, password, delete account.
@@ -71,7 +78,6 @@ enum ShellSettingsSection {
 
   /// Day/night, colour, contrast.
   appearance,
-  language,
 
   /// Backup and the app's data cards. Shown when there is something in it.
   data,
@@ -86,11 +92,12 @@ enum ShellSettingsSection {
 /// The shared settings screen, hosted by the top bar's gear. Every app
 /// shows the same sections in the same order ([ShellSettingsSection]):
 ///
-///  * Profile — player name and avatar (synced across apps).
+///  * Language — flags for English, Italian, German, French, Spanish; one
+///    tap switches ([appLocale]).
+///  * Profile — user name and avatar (synced across apps).
 ///  * Account — the shared account card (or the host's own, through
 ///    [SettingsScreen.leadingSections]) and Delete account.
 ///  * Appearance — day/night, colour theme, high contrast.
-///  * Language — the persisted app-wide language ([appLocale]).
 ///  * Data — backup export/import ([SettingsScreen.backup]) and the app's
 ///    data cards ([SettingsScreen.dataSections]).
 ///  * Premium — the app's [SettingsScreen.premiumSection].
@@ -117,7 +124,18 @@ class SettingsScreen extends StatefulWidget {
     this.onRemoveAppData,
     this.showDeleteAccount = true,
     this.appName,
+    this.onUpgradeToPremium,
+    this.plan,
   });
+
+  /// What "Upgrade to Premium" does in this app (open its store page or
+  /// purchase flow). The button sits at the bottom of the screen; null
+  /// hides it.
+  final void Function(BuildContext context)? onUpgradeToPremium;
+
+  /// The app's plan (usually its [ShellEntitlements]). Once it reads
+  /// premium the upgrade button disappears. Null always shows the button.
+  final ValueListenable<ShellPlan>? plan;
 
   /// Sections this app does not show.
   final Set<ShellSettingsSection> hiddenSections;
@@ -243,6 +261,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     // after the fact (that player gets the amber hint instead).
     _wasResetPending = account.passwordResetPending;
     account.addListener(_onAccountChanged);
+    // A flag tap switches the language from inside this screen: repaint
+    // every section in it right away.
+    appLocale.addListener(_onLocaleChanged);
     widget.serverSetup?.isConfigured().then((configured) {
       if (mounted) setState(() => _serverConfigured = configured);
     });
@@ -281,6 +302,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _confirmPasswordController.dispose();
     _currentPasswordController.dispose();
     account.removeListener(_onAccountChanged);
+    appLocale.removeListener(_onLocaleChanged);
     super.dispose();
   }
 
@@ -331,6 +353,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
             .showSnackBar(SnackBar(content: Text('$error')));
       }
     }
+  }
+
+  void _onLocaleChanged() {
+    if (mounted) setState(() {});
   }
 
   bool shown(ShellSettingsSection section) =>
@@ -385,6 +411,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
           key: const ValueKey('settings-list'),
           padding: const EdgeInsets.all(16),
           children: [
+            // -- Language (first: a player who cannot read the current
+            // language must find this before anything else) --------------------
+            if (shown(ShellSettingsSection.language)) ...[
+              _SectionHeader(sectionTitles.language),
+              const LanguageFlagPicker(),
+            ],
             // -- Profile ---------------------------------------------------------
             if (shown(ShellSettingsSection.profile)) ...[
               _SectionHeader(sectionTitles.profile),
@@ -944,22 +976,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 const SizedBox(height: 8),
               ],
             ],
-            // -- Language --------------------------------------------------------
-            if (shown(ShellSettingsSection.language)) ...[
-              _SectionHeader(sectionTitles.language),
-              Card(
-                key: const ValueKey('language-tile'),
-                child: ListTile(
-                  leading: const Icon(Icons.translate),
-                  title: Text(strings.language),
-                  subtitle: Text(appLocale.isSet
-                      ? appLocale.value!.nativeName
-                      : 'English — ${strings.moreLanguagesComing}'),
-                  trailing: const Icon(Icons.expand_more),
-                  onTap: _pickLanguage,
-                ),
-              ),
-            ],
             // -- Data ------------------------------------------------------------
             if (shown(ShellSettingsSection.data) &&
                 (widget.backup != null || widget.dataSections.isNotEmpty)) ...[
@@ -991,6 +1007,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
             const SizedBox(height: 8),
             // -- Game sections ---------------------------------------------------
             ...widget.extraSections,
+            // -- Upgrade to Premium (the app wires what it does) ----------------
+            if (widget.onUpgradeToPremium != null)
+              ValueListenableBuilder<ShellPlan>(
+                valueListenable: widget.plan ?? _alwaysFree,
+                builder: (context, plan, _) => plan == ShellPlan.premium
+                    ? const SizedBox.shrink()
+                    : Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        child: FilledButton.icon(
+                          key: const ValueKey('upgrade-premium'),
+                          style: FilledButton.styleFrom(
+                              minimumSize: const Size.fromHeight(48)),
+                          icon: const Icon(Icons.workspace_premium),
+                          label: Text(sectionTitles.upgrade),
+                          onPressed: () => widget.onUpgradeToPremium!(context),
+                        ),
+                      ),
+              ),
             // Provenance line: where each shared preference currently comes
             // from (account / this device / default). Rebuilds on any of the
             // surfaces it reads: the controller (a sign-in's pull lands
@@ -1036,57 +1070,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
       clause(ShellPrefKey.locale, strings.prefLanguage),
       clause(ShellPrefKey.playerName, strings.prefPlayerName),
     ].join(', ');
-  }
-
-  /// The language dialog: one entry per supported language, checked where
-  /// the persisted notifier stands. Picking pops and persists; cancelling
-  /// keeps everything as it was.
-  Future<void> _pickLanguage() async {
-    final chosen = await showDialog<ShellLanguage>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(appLocale.strings.language),
-        content: SingleChildScrollView(
-          child: RadioGroup<ShellLanguage>(
-            // Unset resolves to the shell's effective language (English),
-            // so the dialog always shows something selected — the game
-            // the player is looking at is running in that language.
-            groupValue: appLocale.value ?? ShellLanguage.english,
-            // A tap on the already-selected entry arrives as null (the
-            // radio group's deselect convention, via toggleable below);
-            // translate it into confirming the effective language, so
-            // every radio tap picks something and only Cancel cancels.
-            onChanged: (value) => Navigator.pop(dialogContext,
-                value ?? appLocale.value ?? ShellLanguage.english),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (final language in ShellLanguage.values)
-                  RadioListTile<ShellLanguage>(
-                    key: ValueKey('language-${language.code}'),
-                    value: language,
-                    title: Text(language.nativeName),
-                    // Lets an already-selected entry be tapped again —
-                    // the tap lands as null in the group's onChanged,
-                    // which the dialog reads as "confirm this language".
-                    toggleable: true,
-                  ),
-              ],
-            ),
-          ),
-        ),
-        actions: [
-          TextButton(
-            key: const ValueKey('cancel-language'),
-            onPressed: () => Navigator.pop(dialogContext),
-            child: Text(appLocale.strings.cancel),
-          ),
-        ],
-      ),
-    );
-    if (chosen == null) return;
-    await appLocale.setLanguage(chosen);
-    if (mounted) setState(() {});
   }
 
   Future<void> _signIn() async {
@@ -1561,6 +1544,9 @@ class _AuthFailureSnackState extends State<AuthFailureSnack> {
   }
 }
 
+/// The plan when the app passes none: the upgrade button always shows.
+final _alwaysFree = ValueNotifier<ShellPlan>(ShellPlan.free);
+
 class _SectionHeader extends StatelessWidget {
   const _SectionHeader(this.title);
 
@@ -1602,7 +1588,7 @@ class _VersionLine extends StatelessWidget {
   }
 }
 
-/// The section headers' text, in the app's language.
+/// The section headers' text (and the upgrade button), in the app's language.
 ({
   String profile,
   String account,
@@ -1613,26 +1599,66 @@ class _VersionLine extends StatelessWidget {
   String about,
   String aboutApp,
   String dayNight,
-}) get settingsSectionTitles => appLocale.value == ShellLanguage.italiano
-    ? (
-        profile: 'PROFILO',
-        account: 'ACCOUNT',
-        appearance: 'ASPETTO',
-        language: 'LINGUA',
-        data: 'DATI',
-        premium: 'PREMIUM',
-        about: 'INFORMAZIONI',
-        aboutApp: 'Informazioni sull’app',
-        dayNight: 'Giorno / notte',
-      )
-    : (
-        profile: 'PROFILE',
-        account: 'ACCOUNT',
-        appearance: 'APPEARANCE',
-        language: 'LANGUAGE',
-        data: 'DATA',
-        premium: 'PREMIUM',
-        about: 'ABOUT',
-        aboutApp: 'About this app',
-        dayNight: 'Day / night',
-      );
+  String upgrade,
+}) get settingsSectionTitles => switch (appLocale.value) {
+      ShellLanguage.italiano => (
+          profile: 'PROFILO',
+          account: 'ACCOUNT',
+          appearance: 'ASPETTO',
+          language: 'LINGUA',
+          data: 'DATI',
+          premium: 'PREMIUM',
+          about: 'INFORMAZIONI',
+          aboutApp: 'Informazioni sull’app',
+          dayNight: 'Giorno / notte',
+          upgrade: 'Passa a Premium',
+        ),
+      ShellLanguage.deutsch => (
+          profile: 'PROFIL',
+          account: 'KONTO',
+          appearance: 'DARSTELLUNG',
+          language: 'SPRACHE',
+          data: 'DATEN',
+          premium: 'PREMIUM',
+          about: 'INFO',
+          aboutApp: 'Über diese App',
+          dayNight: 'Tag / Nacht',
+          upgrade: 'Auf Premium upgraden',
+        ),
+      ShellLanguage.francais => (
+          profile: 'PROFIL',
+          account: 'COMPTE',
+          appearance: 'APPARENCE',
+          language: 'LANGUE',
+          data: 'DONNÉES',
+          premium: 'PREMIUM',
+          about: 'À PROPOS',
+          aboutApp: 'À propos de cette app',
+          dayNight: 'Jour / nuit',
+          upgrade: 'Passer à Premium',
+        ),
+      ShellLanguage.espanol => (
+          profile: 'PERFIL',
+          account: 'CUENTA',
+          appearance: 'APARIENCIA',
+          language: 'IDIOMA',
+          data: 'DATOS',
+          premium: 'PREMIUM',
+          about: 'ACERCA DE',
+          aboutApp: 'Acerca de esta app',
+          dayNight: 'Día / noche',
+          upgrade: 'Pasar a Premium',
+        ),
+      ShellLanguage.english || null => (
+          profile: 'PROFILE',
+          account: 'ACCOUNT',
+          appearance: 'APPEARANCE',
+          language: 'LANGUAGE',
+          data: 'DATA',
+          premium: 'PREMIUM',
+          about: 'ABOUT',
+          aboutApp: 'About this app',
+          dayNight: 'Day / night',
+          upgrade: 'Upgrade to Premium',
+        ),
+    };

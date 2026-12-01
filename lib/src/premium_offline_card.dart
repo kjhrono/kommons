@@ -140,6 +140,66 @@ class PremiumOfflineStrings {
         _heldElsewhere = 'Offline premium is on',
         _movesLeft = 'moves left this month';
 
+  const PremiumOfflineStrings.german()
+      : premium = "PREMIUM",
+        free = "FREE",
+        notSet =
+            "Premium funktioniert online auf jedem Gerät. Noch kein Gerät nutzt es offline.",
+        unsupported =
+            "Premium funktioniert auf diesem Gerät online. Für die Offline-Nutzung brauchst du die Android- oder iOS-App.",
+        clockTampered =
+            "Die Geräteuhr wurde zurückgestellt. Verbinde dich einmal, um Premium wieder offline zu nutzen.",
+        useHere = "Premium offline auf diesem Gerät nutzen",
+        moveLimit =
+            "Du hast Offline-Premium diesen Monat zu oft verschoben. Versuche es später erneut.",
+        notEntitled = "Dieses Konto hat kein Premium für diese App.",
+        suspended = "Premium für diese App ist für dieses Konto gesperrt.",
+        offline = "Verbinde dich mit dem Internet, um das zu tun.",
+        _heldHere =
+            "Offline auf diesem Gerät, wird automatisch erneuert. Nächste Prüfung bis",
+        _heldElsewhere = "Offline-Premium ist auf",
+        _movesLeft = "Verschiebungen übrig diesen Monat";
+
+  const PremiumOfflineStrings.french()
+      : premium = "PREMIUM",
+        free = "FREE",
+        notSet =
+            "Premium fonctionne sur tous les appareils en ligne. Aucun appareil ne l’utilise encore hors ligne.",
+        unsupported =
+            "Premium fonctionne sur cet appareil en ligne. L’usage hors ligne nécessite l’app Android ou iOS.",
+        clockTampered =
+            "L’horloge de l’appareil a reculé. Connecte-toi une fois pour réutiliser premium hors ligne.",
+        useHere = "Utiliser premium hors ligne sur cet appareil",
+        moveLimit =
+            "Tu as déplacé premium hors ligne trop souvent ce mois-ci. Réessaie plus tard.",
+        notEntitled = "Ce compte n’a pas premium pour cette app.",
+        suspended = "Premium pour cette app est suspendu sur ce compte.",
+        offline = "Connecte-toi à Internet pour faire cela.",
+        _heldHere =
+            "Hors ligne sur cet appareil, renouvelé automatiquement. Prochaine vérification avant le",
+        _heldElsewhere = "Premium hors ligne est sur",
+        _movesLeft = "déplacements restants ce mois-ci";
+
+  const PremiumOfflineStrings.spanish()
+      : premium = "PREMIUM",
+        free = "FREE",
+        notSet =
+            "Premium funciona en todos los dispositivos con conexión. Ningún dispositivo lo usa aún sin conexión.",
+        unsupported =
+            "Premium funciona en este dispositivo con conexión. Para usarlo sin conexión necesitas la app de Android o iOS.",
+        clockTampered =
+            "El reloj del dispositivo retrocedió. Conéctate una vez para volver a usar premium sin conexión.",
+        useHere = "Usar premium sin conexión en este dispositivo",
+        moveLimit =
+            "Has movido premium sin conexión demasiadas veces este mes. Inténtalo más tarde.",
+        notEntitled = "Esta cuenta no tiene premium para esta app.",
+        suspended = "Premium para esta app está suspendido en esta cuenta.",
+        offline = "Conéctate a internet para hacerlo.",
+        _heldHere =
+            "Sin conexión en este dispositivo, se renueva solo. Próxima comprobación antes del",
+        _heldElsewhere = "Premium sin conexión está en",
+        _movesLeft = "cambios restantes este mes";
+
   const PremiumOfflineStrings.italian()
       : premium = 'PREMIUM',
         free = 'FREE',
@@ -182,6 +242,14 @@ class PremiumOfflineStrings {
 
 const _english = PremiumOfflineStrings.english();
 const _italian = PremiumOfflineStrings.italian();
+const _german = PremiumOfflineStrings.german();
+const _french = PremiumOfflineStrings.french();
+const _spanish = PremiumOfflineStrings.spanish();
 
-PremiumOfflineStrings get premiumOfflineStrings =>
-    appLocale.value == ShellLanguage.italiano ? _italian : _english;
+PremiumOfflineStrings get premiumOfflineStrings => switch (appLocale.value) {
+      ShellLanguage.italiano => _italian,
+      ShellLanguage.deutsch => _german,
+      ShellLanguage.francais => _french,
+      ShellLanguage.espanol => _spanish,
+      ShellLanguage.english || null => _english,
+    };

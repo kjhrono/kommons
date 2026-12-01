@@ -852,6 +852,81 @@ class ShellTopBarStrings {
         _lastSyncedPrefix = 'Last synced at',
         _unreadSuffix = 'unread';
 
+  const ShellTopBarStrings.german()
+      : guest = "Gast",
+        guestHint =
+            "Gast, nicht angemeldet. Öffne die Einstellungen, um dich anzumelden",
+        free = "FREE",
+        premium = "PREMIUM",
+        plan = "Tarif",
+        info = "Über diese App",
+        version = "Version",
+        settings = "Einstellungen",
+        notifications = "Benachrichtigungen",
+        storageTitle = "Wo deine Daten liegen",
+        localByChoice = "Lokal",
+        offlineLocal = "Offline · lokal",
+        cloud = "Cloud",
+        cloudSynced = "Cloud · synchronisiert",
+        syncing = "Synchronisiere…",
+        syncError = "Synchronisierung fehlgeschlagen",
+        modeLocal = "Dieses Gerät",
+        modeCloud = "Cloud",
+        syncNow = "Jetzt synchronisieren",
+        _pendingSuffix = "zu synchronisieren",
+        _lastSyncedPrefix = "Zuletzt synchronisiert um",
+        _unreadSuffix = "ungelesen";
+
+  const ShellTopBarStrings.french()
+      : guest = "Invité",
+        guestHint =
+            "Invité, non connecté. Ouvre les paramètres pour te connecter",
+        free = "FREE",
+        premium = "PREMIUM",
+        plan = "Formule",
+        info = "À propos de cette app",
+        version = "Version",
+        settings = "Paramètres",
+        notifications = "Notifications",
+        storageTitle = "Où se trouvent tes données",
+        localByChoice = "Local",
+        offlineLocal = "Hors ligne · local",
+        cloud = "Cloud",
+        cloudSynced = "Cloud · synchronisé",
+        syncing = "Synchronisation…",
+        syncError = "Échec de la synchronisation",
+        modeLocal = "Cet appareil",
+        modeCloud = "Cloud",
+        syncNow = "Synchroniser maintenant",
+        _pendingSuffix = "à synchroniser",
+        _lastSyncedPrefix = "Dernière synchronisation à",
+        _unreadSuffix = "non lues";
+
+  const ShellTopBarStrings.spanish()
+      : guest = "Invitado",
+        guestHint =
+            "Invitado, sin iniciar sesión. Abre los ajustes para iniciar sesión",
+        free = "FREE",
+        premium = "PREMIUM",
+        plan = "Plan",
+        info = "Acerca de esta app",
+        version = "Versión",
+        settings = "Ajustes",
+        notifications = "Notificaciones",
+        storageTitle = "Dónde están tus datos",
+        localByChoice = "Local",
+        offlineLocal = "Sin conexión · local",
+        cloud = "Nube",
+        cloudSynced = "Nube · sincronizado",
+        syncing = "Sincronizando…",
+        syncError = "Error de sincronización",
+        modeLocal = "Este dispositivo",
+        modeCloud = "Nube",
+        syncNow = "Sincronizar ahora",
+        _pendingSuffix = "por sincronizar",
+        _lastSyncedPrefix = "Última sincronización a las",
+        _unreadSuffix = "sin leer";
+
   const ShellTopBarStrings.italian()
       : guest = 'Ospite',
         guestHint =
@@ -911,6 +986,14 @@ class ShellTopBarStrings {
 
 const _english = ShellTopBarStrings.english();
 const _italian = ShellTopBarStrings.italian();
+const _german = ShellTopBarStrings.german();
+const _french = ShellTopBarStrings.french();
+const _spanish = ShellTopBarStrings.spanish();
 
-ShellTopBarStrings get shellTopBarStrings =>
-    appLocale.value == ShellLanguage.italiano ? _italian : _english;
+ShellTopBarStrings get shellTopBarStrings => switch (appLocale.value) {
+      ShellLanguage.italiano => _italian,
+      ShellLanguage.deutsch => _german,
+      ShellLanguage.francais => _french,
+      ShellLanguage.espanol => _spanish,
+      ShellLanguage.english || null => _english,
+    };

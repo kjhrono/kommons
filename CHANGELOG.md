@@ -20,6 +20,22 @@ default to the old behaviour.
 An app passing Google alone in `oauthProviders` no longer shows a dead,
 greyed GitHub button. With no provider wired, both still show disabled.
 
+### Added: German, French and Spanish; flags; Upgrade to Premium
+
+- **Five languages.** `ShellLanguage` gains `deutsch`, `francais` and
+  `espanol`, with full catalogs (`ShellStrings.german()`, `.french()`,
+  `.spanish()`) and translations for every shell card: top bar, account
+  card, avatar picker, backup, delete account, premium, colour names and
+  section headers.
+- **Language picker as flags,** first in settings: painted flags for ENG,
+  ITA, GER, FRA, SPA (`LanguageFlagPicker`, `ShellLanguageFlag`). One tap
+  switches and repaints. The dropdown dialog is gone; the `language-tile`
+  and `language-<code>` keys remain.
+- **Upgrade to Premium** button at the bottom of settings:
+  `SettingsScreen.onUpgradeToPremium` decides what it opens, and `plan`
+  hides it once the account is premium.
+- "PLAYER NAME" now reads **"USER NAME"** (Italian "NOME UTENTE").
+
 ## 0.11.0 — 2026-11-25
 
 ### Added: `tool/sync_mirror.sh`

@@ -209,6 +209,72 @@ class DeleteAccountStrings {
         appDataFailed =
             'Could not remove this app’s data. Nothing was deleted.';
 
+  const DeleteAccountStrings.german()
+      : title = "Konto löschen",
+        subtitle = "Aus dieser App oder dein ganzes MediaSart-Konto.",
+        choiceTitle = "Was möchtest du löschen?",
+        thisAppFallback = "diese App",
+        _thisAppTitle = "Meine Daten entfernen aus",
+        thisAppBody =
+            "Alles, was diese App für dich speichert, wird gelöscht, auch ihre Käufe, und du wirst hier abgemeldet. Dein MediaSart-Konto, mediasart.com und die anderen Apps bleiben.",
+        everywhereTitle = "Mein MediaSart-Konto löschen",
+        everywhereBody =
+            "Löscht das Konto auf mediasart.com und in allen Apps. Weiter auf mediasart.com.",
+        _confirmBody = "Damit werden alle deine Daten gelöscht in",
+        _confirmTail = "und kann nicht rückgängig gemacht werden.",
+        confirmWord = "LÖSCHEN",
+        typeToConfirm = "Gib LÖSCHEN zur Bestätigung ein",
+        delete = "Löschen",
+        _removed = "Deine Daten wurden entfernt aus",
+        offline = "Verbinde dich mit dem Internet, um das zu tun.",
+        failed = "Löschen fehlgeschlagen. Versuche es später erneut.",
+        appDataFailed =
+            "Die Daten dieser App konnten nicht entfernt werden. Es wurde nichts gelöscht.";
+
+  const DeleteAccountStrings.french()
+      : title = "Supprimer le compte",
+        subtitle = "De cette app, ou tout ton compte MediaSart.",
+        choiceTitle = "Que veux-tu supprimer ?",
+        thisAppFallback = "cette app",
+        _thisAppTitle = "Supprimer mes données de",
+        thisAppBody =
+            "Tout ce que cette app conserve pour toi est supprimé, y compris ses achats, et tu es déconnecté ici. Ton compte MediaSart, mediasart.com et les autres apps restent.",
+        everywhereTitle = "Supprimer mon compte MediaSart",
+        everywhereBody =
+            "Supprime le compte sur mediasart.com et dans toutes les apps. La suite se passe sur mediasart.com.",
+        _confirmBody = "Cela supprime toutes tes données dans",
+        _confirmTail = "et ne peut pas être annulé.",
+        confirmWord = "SUPPRIMER",
+        typeToConfirm = "Écris SUPPRIMER pour confirmer",
+        delete = "Supprimer",
+        _removed = "Tes données ont été supprimées de",
+        offline = "Connecte-toi à Internet pour faire cela.",
+        failed = "Échec de la suppression. Réessaie plus tard.",
+        appDataFailed =
+            "Impossible de supprimer les données de cette app. Rien n’a été supprimé.";
+
+  const DeleteAccountStrings.spanish()
+      : title = "Eliminar cuenta",
+        subtitle = "De esta app, o toda tu cuenta MediaSart.",
+        choiceTitle = "¿Qué quieres eliminar?",
+        thisAppFallback = "esta app",
+        _thisAppTitle = "Quitar mis datos de",
+        thisAppBody =
+            "Se elimina todo lo que esta app guarda para ti, incluidas sus compras, y se cierra tu sesión aquí. Tu cuenta MediaSart, mediasart.com y las demás apps se mantienen.",
+        everywhereTitle = "Eliminar mi cuenta MediaSart",
+        everywhereBody =
+            "Elimina la cuenta en mediasart.com y en todas las apps. Se continúa en mediasart.com.",
+        _confirmBody = "Esto elimina todos tus datos en",
+        _confirmTail = "y no se puede deshacer.",
+        confirmWord = "ELIMINAR",
+        typeToConfirm = "Escribe ELIMINAR para confirmar",
+        delete = "Eliminar",
+        _removed = "Tus datos se han quitado de",
+        offline = "Conéctate a internet para hacerlo.",
+        failed = "No se pudo eliminar. Inténtalo más tarde.",
+        appDataFailed =
+            "No se pudieron quitar los datos de esta app. No se ha eliminado nada.";
+
   const DeleteAccountStrings.italian()
       : title = 'Elimina account',
         subtitle = 'Da questa app, o tutto il tuo account MediaSart.',
@@ -256,6 +322,14 @@ class DeleteAccountStrings {
 
 const _english = DeleteAccountStrings.english();
 const _italian = DeleteAccountStrings.italian();
+const _german = DeleteAccountStrings.german();
+const _french = DeleteAccountStrings.french();
+const _spanish = DeleteAccountStrings.spanish();
 
-DeleteAccountStrings get deleteAccountStrings =>
-    appLocale.value == ShellLanguage.italiano ? _italian : _english;
+DeleteAccountStrings get deleteAccountStrings => switch (appLocale.value) {
+      ShellLanguage.italiano => _italian,
+      ShellLanguage.deutsch => _german,
+      ShellLanguage.francais => _french,
+      ShellLanguage.espanol => _spanish,
+      ShellLanguage.english || null => _english,
+    };

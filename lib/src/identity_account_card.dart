@@ -650,6 +650,102 @@ class IdentityAccountStrings {
         passwordChanged = 'Password changed',
         save = 'Save';
 
+  const IdentityAccountStrings.german()
+      : title = "Konto",
+        notSignedIn = "Nicht angemeldet.",
+        emailMethod = "E-Mail",
+        googleMethod = "Google",
+        anonymousMethod = "Kein Konto",
+        signIn = "Anmelden",
+        signOut = "Abmelden",
+        linked = "Angemeldet",
+        notLinked = "Nicht verknüpft",
+        googleUnavailable = "Noch nicht verfügbar",
+        signInWithGoogle = "Mit Google anmelden",
+        linkGoogle = "Google hinzufügen",
+        googleLinked = "Google zu deinem Konto hinzugefügt",
+        email = "E-Mail",
+        password = "Passwort",
+        createAccount = "Konto erstellen",
+        signInFailed = "Anmeldung fehlgeschlagen. Prüfe E-Mail und Passwort.",
+        banned = "Dieses Konto ist gesperrt.",
+        cancel = "Abbrechen",
+        googleFailedPrefix = "Google-Anmeldung fehlgeschlagen",
+        changePassword = "Passwort ändern",
+        newPassword = "Neues Passwort",
+        confirmPassword = "Neues Passwort wiederholen",
+        passwordsDontMatch = "Die beiden Passwörter sind verschieden.",
+        weakPassword =
+            "Zu kurz oder zu einfach. Versuche ein längeres Passwort.",
+        changeFailed =
+            "Das Passwort konnte nicht geändert werden. Versuche es erneut.",
+        passwordChanged = "Passwort geändert",
+        save = "Speichern";
+
+  const IdentityAccountStrings.french()
+      : title = "Compte",
+        notSignedIn = "Non connecté.",
+        emailMethod = "E-mail",
+        googleMethod = "Google",
+        anonymousMethod = "Aucun compte",
+        signIn = "Se connecter",
+        signOut = "Se déconnecter",
+        linked = "Connecté",
+        notLinked = "Non lié",
+        googleUnavailable = "Pas encore disponible",
+        signInWithGoogle = "Se connecter avec Google",
+        linkGoogle = "Ajouter Google",
+        googleLinked = "Google ajouté à ton compte",
+        email = "E-mail",
+        password = "Mot de passe",
+        createAccount = "Créer un compte",
+        signInFailed =
+            "Échec de la connexion. Vérifie l’e-mail et le mot de passe.",
+        banned = "Ce compte est suspendu.",
+        cancel = "Annuler",
+        googleFailedPrefix = "Échec de la connexion Google",
+        changePassword = "Changer le mot de passe",
+        newPassword = "Nouveau mot de passe",
+        confirmPassword = "Répète le nouveau mot de passe",
+        passwordsDontMatch = "Les deux mots de passe sont différents.",
+        weakPassword =
+            "Trop court ou trop simple. Essaie un mot de passe plus long.",
+        changeFailed = "Impossible de changer le mot de passe. Réessaie.",
+        passwordChanged = "Mot de passe modifié",
+        save = "Enregistrer";
+
+  const IdentityAccountStrings.spanish()
+      : title = "Cuenta",
+        notSignedIn = "No has iniciado sesión.",
+        emailMethod = "Correo",
+        googleMethod = "Google",
+        anonymousMethod = "Sin cuenta",
+        signIn = "Iniciar sesión",
+        signOut = "Cerrar sesión",
+        linked = "Conectado",
+        notLinked = "No vinculado",
+        googleUnavailable = "Aún no disponible",
+        signInWithGoogle = "Iniciar sesión con Google",
+        linkGoogle = "Añadir Google",
+        googleLinked = "Google añadido a tu cuenta",
+        email = "Correo",
+        password = "Contraseña",
+        createAccount = "Crear cuenta",
+        signInFailed =
+            "Error al iniciar sesión. Revisa el correo y la contraseña.",
+        banned = "Esta cuenta está suspendida.",
+        cancel = "Cancelar",
+        googleFailedPrefix = "Error al iniciar sesión con Google",
+        changePassword = "Cambiar contraseña",
+        newPassword = "Nueva contraseña",
+        confirmPassword = "Repite la nueva contraseña",
+        passwordsDontMatch = "Las dos contraseñas son distintas.",
+        weakPassword =
+            "Demasiado corta o simple. Prueba una contraseña más larga.",
+        changeFailed = "No se pudo cambiar la contraseña. Inténtalo de nuevo.",
+        passwordChanged = "Contraseña cambiada",
+        save = "Guardar";
+
   const IdentityAccountStrings.italian()
       : title = 'Account',
         notSignedIn = 'Non hai effettuato l’accesso.',
@@ -721,6 +817,14 @@ class IdentityAccountStrings {
 
 const _english = IdentityAccountStrings.english();
 const _italian = IdentityAccountStrings.italian();
+const _german = IdentityAccountStrings.german();
+const _french = IdentityAccountStrings.french();
+const _spanish = IdentityAccountStrings.spanish();
 
-IdentityAccountStrings get identityAccountStrings =>
-    appLocale.value == ShellLanguage.italiano ? _italian : _english;
+IdentityAccountStrings get identityAccountStrings => switch (appLocale.value) {
+      ShellLanguage.italiano => _italian,
+      ShellLanguage.deutsch => _german,
+      ShellLanguage.francais => _french,
+      ShellLanguage.espanol => _spanish,
+      ShellLanguage.english || null => _english,
+    };

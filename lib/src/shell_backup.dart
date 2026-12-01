@@ -461,6 +461,89 @@ class ShellBackupStrings {
             'This backup comes from a newer version. Update the app first.',
         wrongPassword = 'Wrong password.';
 
+  const ShellBackupStrings.german()
+      : title = "Sicherung",
+        hint =
+            "Speichere deine Daten in einer Datei oder stelle sie daraus wieder her.",
+        export = "Sicherung exportieren",
+        import = "Sicherung importieren",
+        exportPasswordTitle = "Sicherung schützen?",
+        exportPasswordHint =
+            "Gib ein Passwort ein, um die Datei zu verschlüsseln, oder lass es leer. Ohne das Passwort lässt sich die Datei nicht wiederherstellen.",
+        importPasswordTitle = "Diese Sicherung hat ein Passwort",
+        password = "Passwort",
+        continueLabel = "Weiter",
+        open = "Öffnen",
+        confirmTitle = "Deine Daten ersetzen?",
+        _confirmBody =
+            "Die Daten auf diesem Gerät werden ersetzt durch die Sicherung vom",
+        replace = "Ersetzen",
+        exported = "Sicherung gespeichert.",
+        imported = "Sicherung wiederhergestellt.",
+        cancelled = "Nichts geändert.",
+        exportFailed = "Die Sicherung konnte nicht erstellt werden.",
+        importFailed = "Die Sicherung konnte nicht wiederhergestellt werden.",
+        corrupt = "Diese Datei ist keine Sicherung oder beschädigt.",
+        wrongApp = "Das ist eine Sicherung einer anderen App.",
+        newerVersion =
+            "Diese Sicherung stammt aus einer neueren Version. Aktualisiere zuerst die App.",
+        wrongPassword = "Falsches Passwort.";
+
+  const ShellBackupStrings.french()
+      : title = "Sauvegarde",
+        hint =
+            "Enregistre tes données dans un fichier, ou restaure-les depuis un fichier.",
+        export = "Exporter la sauvegarde",
+        import = "Importer une sauvegarde",
+        exportPasswordTitle = "Protéger la sauvegarde ?",
+        exportPasswordHint =
+            "Saisis un mot de passe pour chiffrer le fichier, ou laisse vide. Sans le mot de passe, le fichier ne pourra pas être restauré.",
+        importPasswordTitle = "Cette sauvegarde a un mot de passe",
+        password = "Mot de passe",
+        continueLabel = "Continuer",
+        open = "Ouvrir",
+        confirmTitle = "Remplacer tes données ?",
+        _confirmBody =
+            "Les données de cet appareil seront remplacées par la sauvegarde du",
+        replace = "Remplacer",
+        exported = "Sauvegarde enregistrée.",
+        imported = "Sauvegarde restaurée.",
+        cancelled = "Rien n’a changé.",
+        exportFailed = "Impossible de créer la sauvegarde.",
+        importFailed = "Impossible de restaurer la sauvegarde.",
+        corrupt = "Ce fichier n’est pas une sauvegarde, ou il est endommagé.",
+        wrongApp = "C’est une sauvegarde d’une autre app.",
+        newerVersion =
+            "Cette sauvegarde vient d’une version plus récente. Mets d’abord l’app à jour.",
+        wrongPassword = "Mot de passe erroné.";
+
+  const ShellBackupStrings.spanish()
+      : title = "Copia de seguridad",
+        hint = "Guarda tus datos en un archivo o restáuralos desde uno.",
+        export = "Exportar copia",
+        import = "Importar copia",
+        exportPasswordTitle = "¿Proteger la copia?",
+        exportPasswordHint =
+            "Introduce una contraseña para cifrar el archivo, o déjala vacía. Sin la contraseña el archivo no se podrá restaurar.",
+        importPasswordTitle = "Esta copia tiene contraseña",
+        password = "Contraseña",
+        continueLabel = "Continuar",
+        open = "Abrir",
+        confirmTitle = "¿Reemplazar tus datos?",
+        _confirmBody =
+            "Los datos de este dispositivo se reemplazarán por la copia del",
+        replace = "Reemplazar",
+        exported = "Copia guardada.",
+        imported = "Copia restaurada.",
+        cancelled = "No ha cambiado nada.",
+        exportFailed = "No se pudo crear la copia.",
+        importFailed = "No se pudo restaurar la copia.",
+        corrupt = "Este archivo no es una copia, o está dañado.",
+        wrongApp = "Es una copia de otra app.",
+        newerVersion =
+            "Esta copia viene de una versión más reciente. Actualiza primero la app.",
+        wrongPassword = "Contraseña incorrecta.";
+
   const ShellBackupStrings.italian()
       : title = 'Backup',
         hint = 'Salva i tuoi dati in un file, o ripristinali da un file.',
@@ -523,6 +606,14 @@ class ShellBackupStrings {
 
 const _english = ShellBackupStrings.english();
 const _italian = ShellBackupStrings.italian();
+const _german = ShellBackupStrings.german();
+const _french = ShellBackupStrings.french();
+const _spanish = ShellBackupStrings.spanish();
 
-ShellBackupStrings get shellBackupStrings =>
-    appLocale.value == ShellLanguage.italiano ? _italian : _english;
+ShellBackupStrings get shellBackupStrings => switch (appLocale.value) {
+      ShellLanguage.italiano => _italian,
+      ShellLanguage.deutsch => _german,
+      ShellLanguage.francais => _french,
+      ShellLanguage.espanol => _spanish,
+      ShellLanguage.english || null => _english,
+    };

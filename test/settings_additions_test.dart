@@ -290,10 +290,10 @@ void main() {
       await tester.pump();
       double y(String text) => tester.getTopLeft(find.text(text)).dy;
       final order = [
+        'LANGUAGE',
         'PROFILE',
         'ACCOUNT',
         'APPEARANCE',
-        'LANGUAGE',
         'DATA',
         'PREMIUM',
         'ABOUT'
@@ -315,6 +315,56 @@ void main() {
       expect(find.text('ABOUT'), findsNothing);
       expect(find.text('DATA'), findsNothing, reason: 'nothing to show');
       expect(find.text('PROFILE'), findsOneWidget);
+    });
+  });
+
+  group('upgrade to premium', () {
+    testWidgets('at the bottom, runs the app’s handler', (tester) async {
+      _tall(tester);
+      var opened = 0;
+      await tester.pumpWidget(MaterialApp(
+          home: SettingsScreen(
+        onUpgradeToPremium: (_) => opened++,
+        extraSections: const [Card(key: ValueKey('app-card'))],
+      )));
+      await tester.pump();
+      final button = find.byKey(const ValueKey('upgrade-premium'));
+      expect(find.text('Upgrade to Premium'), findsOneWidget);
+      // Below everything else, the app's own cards included.
+      expect(tester.getTopLeft(button).dy,
+          greaterThan(tester.getTopLeft(find.text('ABOUT')).dy));
+      expect(
+          tester.getTopLeft(button).dy,
+          greaterThan(
+              tester.getTopLeft(find.byKey(const ValueKey('app-card'))).dy));
+      await tester.tap(button);
+      expect(opened, 1);
+    });
+
+    testWidgets('hidden once the plan is premium, and without a handler',
+        (tester) async {
+      _tall(tester);
+      final plan = ValueNotifier(ShellPlan.free);
+      await tester.pumpWidget(MaterialApp(
+          home: SettingsScreen(onUpgradeToPremium: (_) {}, plan: plan)));
+      await tester.pump();
+      expect(find.byKey(const ValueKey('upgrade-premium')), findsOneWidget);
+      plan.value = ShellPlan.premium;
+      await tester.pump();
+      expect(find.byKey(const ValueKey('upgrade-premium')), findsNothing);
+
+      await tester.pumpWidget(const MaterialApp(home: SettingsScreen()));
+      await tester.pump();
+      expect(find.byKey(const ValueKey('upgrade-premium')), findsNothing);
+    });
+
+    testWidgets('label follows the language', (tester) async {
+      _tall(tester);
+      await appLocale.applySynced(ShellLanguage.deutsch);
+      await tester.pumpWidget(
+          MaterialApp(home: SettingsScreen(onUpgradeToPremium: (_) {})));
+      await tester.pump();
+      expect(find.text('Auf Premium upgraden'), findsOneWidget);
     });
   });
 
