@@ -26,10 +26,19 @@ jobs:
 
       # Stack A needs the supabase CLI; the script does everything else
       # (start, secret extraction, stack B, provisioning, functions, proof).
+      #
+      # Pinned, not "latest": CLI v3 (2026-11) dropped the [inbucket] config
+      # section and renamed the mail container the script inspects, and every
+      # nightly run failed at "stack A: up". Stay on the v2 line the teststack
+      # is written for (developers run v2 locally too); moving to v3 is a
+      # deliberate migration of teststack/supabase/config.toml and
+      # run_phase0.sh, not a silent nightly upgrade.
       - name: Install the Supabase CLI
+        env:
+          SUPABASE_CLI_VERSION: "2.122.1"
         run: |
           curl -fsSL -o /tmp/supabase.tgz \
-            https://github.com/supabase/cli/releases/latest/download/supabase_linux_amd64.tar.gz
+            "https://github.com/supabase/cli/releases/download/v${SUPABASE_CLI_VERSION}/supabase_linux_amd64.tar.gz"
           mkdir -p ~/.local/bin
           tar -xzf /tmp/supabase.tgz -C ~/.local/bin supabase
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
@@ -51,4 +60,4 @@ jobs:
       - name: Name the failure
         if: failure()
         run: |
-          echo "::error::Phase 0 central-identity proof FAILED — the two-stack prototype no longer verifies. See the run_phase0.sh step's log; the last known-good kit commit was $(git rev-parse HEAD)."
+          echo "::error::Phase 0 central-identity proof FAILED at kit commit $(git rev-parse --short HEAD) with supabase $(supabase --version 2>/dev/null || echo '(not installed)'). See the run_phase0.sh step's log for the first failing stage."
