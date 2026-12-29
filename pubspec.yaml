@@ -1,6 +1,6 @@
 name: kommons
 description: Shared app shell for kjhrono games — top bar, account/auth, settings and theme.
-version: 0.11.0
+version: 0.12.0
 publish_to: "none"
 
 environment:
@@ -13,7 +13,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   flutter_svg: ^2.3.0
-  package_info_plus: ^9.0.0
+  package_info_plus: ^10.2.2
   shared_preferences: ^2.5.5
   web: ^1.1.1
   http: ^1.6.0
@@ -25,10 +25,10 @@ dependencies:
     path: device_key
   app_links: ^7.2.1
   qr_flutter: ^4.1.0
-  share_plus: ^12.0.2
+  share_plus: ^13.3.1
   mobile_scanner: ^7.4.2
   cryptography: ^2.9.0
-  file_picker: ^11.0.3
+  file_picker: ^13.6.3
 
 flutter:
   assets:
@@ -41,3 +41,5 @@ dev_dependencies:
   # Platform-interface fakes for the OAuth deep-link collector tests.
   app_links_platform_interface: ^2.0.4
   url_launcher_platform_interface: ^2.3.2
+  file_picker_platform_interface: ^4.5.0
+  cross_file: ^0.3.5+5

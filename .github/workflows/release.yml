@@ -51,10 +51,13 @@ jobs:
           # after each one's own pub get — a fresh CI checkout fails
           # analyze without it. v0.3.0 caught the probe, v0.4.0 caught
           # the kit: pub get ALL nested packages, whatever joins later.
-          for sub in examples/probe email_auth_kit; do
+          for sub in device_key examples/probe email_auth_kit; do
             if [ -f "$sub/pubspec.yaml" ]; then (cd "$sub" && flutter pub get); fi
           done
-          flutter analyze
+          # Errors and warnings block a release; infos do not. A new
+          # Flutter stable deprecating an API (3.50: material.dart, which
+          # kept v0.11.0 from ever being published) is work to schedule.
+          flutter analyze --no-fatal-infos
           flutter test
 
       # The release test: adopt the freshly pushed tag the way an outside
@@ -133,7 +136,7 @@ jobs:
           flutter pub get
           # The lock must pin the tag, not drift to a branch head.
           grep -A4 '^  kommons:' pubspec.lock | grep "ref: \"$GITHUB_REF_NAME\""
-          flutter analyze
+          flutter analyze --no-fatal-infos
           flutter test
           echo "tag $GITHUB_REF_NAME adopts cleanly: resolved, compiled, booted"
 

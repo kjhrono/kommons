@@ -142,7 +142,7 @@ void main() {
       expect(find.text('USER NAME'), findsOneWidget);
       // Unset: English is the one marked as current.
       expect(tester.getSemantics(find.byKey(const ValueKey('language-en'))),
-          containsSemantics(isSelected: true, label: 'English'));
+          isSemantics(isSelected: true, label: 'English'));
     });
 
     testWidgets('one tap on a flag persists and repaints the screen',

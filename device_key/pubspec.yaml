@@ -3,7 +3,7 @@ description: >-
   A non-exportable signing key in the device's secure hardware (Android
   Keystore / StrongBox, iOS Secure Enclave). Its public key identifies the
   device, e.g. to bind an offline license to one phone.
-version: 0.1.0
+version: 0.1.1
 publish_to: none
 
 environment:

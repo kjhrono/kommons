@@ -39,6 +39,7 @@ CONSUMERS=(
   "commons|${COMMONS_DIR}|at"
   "probe|${COMMONS_DIR}/examples/probe|at"
   "email_auth_kit|${COMMONS_DIR}/email_auth_kit|at"
+  "device_key|${COMMONS_DIR}/device_key|at"
   "kalcio|${COMMONS_DIR}/../kalcio|a"
 )
 
@@ -96,12 +97,30 @@ if [ -n "$TAG" ]; then
   echo "tag mode: kommons $TAG (${REV:0:8}) — working tree untouched"
 fi
 
+# Runs one gate and returns ITS exit code (not that of a pipe behind it:
+# `cmd | tail` answers with tail's 0, and for a while that made every gate
+# green whatever happened). A failing gate shows the end of its output.
 run_gate() { # project_dir label command...
-  local dir="$1" label="$2"; shift 2
-  echo "--- [$label] $(basename "$dir"): $*"
-  (cd "$dir" && "$@" 2>&1 | tail -2)
-  return ${PIPESTATUS[0]}
+  local dir="$1" label="$2" log rc; shift 2
+  log="$(mktemp)"
+  (cd "$dir" && "$@") >"$log" 2>&1
+  rc=$?
+  if [ $rc -ne 0 ]; then
+    echo "--- [$label] $*: exit $rc" >&2
+    tail -25 "$log" >&2
+  fi
+  rm -f "$log"
+  return $rc
 }
+
+# The root analyze walks into every nested package, whose imports only
+# resolve after each one's own pub get (a fresh CI checkout has none).
+for sub in device_key examples/probe email_auth_kit; do
+  for base in "$COMMONS_DIR" ${SNAPSHOT:+"$SNAPSHOT"}; do
+    [ -f "$base/$sub/pubspec.yaml" ] || continue
+    run_gate "$base/$sub" "$sub" flutter pub get || true
+  done
+done
 
 for entry in "${CONSUMERS[@]}"; do
   IFS='|' read -r name dir gates <<<"$entry"
@@ -109,17 +128,17 @@ for entry in "${CONSUMERS[@]}"; do
   if [ -n "$TAG" ]; then
     if [ "$dir" = "$COMMONS_DIR" ]; then
       rundir="$SNAPSHOT" # the package itself, exactly as tagged
-    elif [ "$name" = "email_auth_kit" ]; then
+    elif [ "$name" = "email_auth_kit" ] || [ "$name" = "device_key" ]; then
       # The kit is a SUBPACKAGE of this repo: in tag mode the tagged
       # snapshot is the real artifact, so gate the snapshot's copy (it
       # depends on nothing external, so no override needed). Tags cut
       # before the subtree landed (v0.3.0 and earlier) skip loudly —
       # gating the working-tree kit against an old kommons tag would
       # silently verify a combination that never shipped.
-      if [ -d "$SNAPSHOT/email_auth_kit" ]; then
-        rundir="$SNAPSHOT/email_auth_kit"
+      if [ -d "$SNAPSHOT/$name" ]; then
+        rundir="$SNAPSHOT/$name"
       else
-        echo "    SKIPPED: $TAG predates the email_auth_kit subpackage"
+        echo "    SKIPPED: $TAG predates the $name subpackage"
         SKIPPED+=("$name (not in $TAG)")
         continue
       fi
@@ -151,7 +170,7 @@ for entry in "${CONSUMERS[@]}"; do
     continue
   fi
   if [ -n "$TAG" ]; then
-    if run_gate "$rundir" "$name" flutter pub get >/dev/null; then
+    if run_gate "$rundir" "$name" flutter pub get; then
       echo "    pub get: OK"
     else
       echo "    pub get: FAILED"
@@ -160,7 +179,7 @@ for entry in "${CONSUMERS[@]}"; do
     fi
   fi
   if [[ "$gates" == *a* ]]; then
-    if run_gate "$rundir" "$name" flutter analyze >/dev/null; then
+    if run_gate "$rundir" "$name" flutter analyze --no-fatal-infos; then
       echo "    analyze: OK"
     else
       echo "    analyze: FAILED"
@@ -168,7 +187,7 @@ for entry in "${CONSUMERS[@]}"; do
     fi
   fi
   if [[ "$gates" == *t* && $QUICK -eq 0 ]]; then
-    if run_gate "$rundir" "$name" timeout 500 flutter test >/dev/null; then
+    if run_gate "$rundir" "$name" timeout 500 flutter test; then
       echo "    test:    OK"
     else
       echo "    test:    FAILED"

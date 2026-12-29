@@ -5,7 +5,39 @@ loosely follows [Keep a Changelog](https://keepachangelog.com/) and the
 versioning intent is [semver](https://semver.org/) — while the package is
 pre-1.0, minor versions carry the features.
 
-## Unreleased
+## 0.12.0 — 2026-12-29
+
+### Breaking: `file_picker` 13, `share_plus` 13, `package_info_plus` 10
+
+The three now need `win32` 6, so they move together: an app that names any of
+them in its own pubspec must raise the pin in the same step as kommons.
+
+```yaml
+package_info_plus: ^10.2.2
+share_plus: ^13.3.1
+file_picker: ^13.6.3
+```
+
+They need Flutter 3.41 or newer. An app that calls `file_picker` itself also
+has code to change: `pickFiles` returns a list (no `FilePickerResult`),
+`withData` is gone (`await file.readAsBytes()`), and `saveFile` returns a
+`Uri?`. kommons' backup card is already moved; backup files are unchanged,
+and old ones still import.
+
+### Changed: `device_key` builds with AGP 9's built-in Kotlin
+
+Its Gradle script works on Android Gradle Plugin 8, on 9 with
+`android.builtInKotlin=false`, and on 9 with built-in Kotlin. Apps on AGP 8
+have nothing to do.
+
+### Fixed: the gates
+
+- `tool/verify_consumers.sh` could not fail: it returned the exit code of
+  `tail`, so every gate, in CI too, was green whatever happened. It now
+  returns the real one, prints what failed, and covers `device_key`.
+- The release workflow stopped at the deprecation notices of a newer Flutter,
+  so v0.11.0 was tagged but never published as a GitHub Release. Errors and
+  warnings still block; notices do not.
 
 ### Added: `topBar` on `AppSplash` and `LobbyWizard`
 

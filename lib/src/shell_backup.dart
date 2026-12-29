@@ -215,27 +215,31 @@ Future<ShellBackupFile> decodeShellBackup(
 class ShellBackupFiles {
   const ShellBackupFiles();
 
+  static const _extensions = ['json'];
+
   /// Saves [bytes] as [fileName]. False when the player cancelled.
   Future<bool> save(String fileName, Uint8List bytes) async {
-    final path = await FilePicker.saveFile(
+    final saved = await FilePicker.saveFile(
       fileName: fileName,
       bytes: bytes,
-      type: FileType.custom,
-      allowedExtensions: const ['json'],
+      mimeType: 'application/json',
+      windowsOptions: const WindowsOptions(saveExtensions: _extensions),
+      linuxOptions: const LinuxOptions(saveExtensions: _extensions),
+      darwinOptions: const DarwinOptions(saveExtensions: _extensions),
     );
-    // The web downloads without returning a path; elsewhere null means
-    // the player cancelled.
-    return path != null || kIsWeb;
+    // The web downloads the file and answers null; elsewhere null means the
+    // player cancelled.
+    return saved != null || kIsWeb;
   }
 
-  /// Lets the player pick a backup file. Null when cancelled.
+  /// Lets the player pick a backup file. Null when cancelled. A file that
+  /// cannot be read throws: the card reports it as a failed import.
   Future<Uint8List?> pick() async {
-    final result = await FilePicker.pickFiles(
+    final file = await FilePicker.pickFile(
       type: FileType.custom,
-      allowedExtensions: const ['json'],
-      withData: true,
+      allowedExtensions: _extensions,
     );
-    return result?.files.single.bytes;
+    return file?.readAsBytes();
   }
 }
 

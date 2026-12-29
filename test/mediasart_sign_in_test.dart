@@ -6,7 +6,7 @@ import 'package:http/testing.dart';
 import 'package:kommons/kommons.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// "Sign in with MediaSart": the hub (mediasart.com/<lang>/connect) hands
+/// "Sign in with MediaSart": the hub (`mediasart.com/<lang>/connect`) hands
 /// the app its own session in the provider-redirect fragment shape, so
 /// the flow rides the same collectors as Google. No browser here — the
 /// collector is injected, the HTTP layer mocked.
